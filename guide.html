@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bonaire Dive Site Guide</title>
+    <meta
+      name="description"
+      content="Explore Bonaire and Klein Bonaire dive sites with difficulty, travel notes, and quick planning details."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="guide.css" />
+  </head>
+  <body>
+    <div class="guide-shell">
+      <header class="guide-hero">
+        <div class="hero-nav">
+          <a class="nav-link" href="index.html">Dive Log Version</a>
+          <a class="nav-link is-active" href="guide.html">Guide Version</a>
+        </div>
+
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Bonaire Planning Map</p>
+            <h1>Click a site and get the quick details before you gear up.</h1>
+            <p class="hero-text">
+              This version is built for planning, with richer Klein Bonaire
+              coverage, difficulty notes, and estimated travel logistics from
+              Delfins Beach Resort.
+            </p>
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <span>Featured sites</span>
+              <strong id="featuredSiteCount">0</strong>
+            </div>
+            <div class="hero-stat">
+              <span>Klein Bonaire</span>
+              <strong id="kleinSiteCount">0</strong>
+            </div>
+            <div class="hero-stat">
+              <span>Beginner-friendly</span>
+              <strong id="beginnerSiteCount">0</strong>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="guide-grid">
+        <section class="map-stage">
+          <div id="guideMap"></div>
+
+          <div class="map-overlay">
+            <div class="overlay-card">
+              <p class="overlay-label">Starting point</p>
+              <strong>Delfins Beach Resort</strong>
+              <span id="mapHint">Select a marker to compare logistics.</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="guide-sidebar">
+          <section class="panel filter-panel">
+            <div class="field-stack">
+              <label for="guideSearch">Search dive sites</label>
+              <input
+                id="guideSearch"
+                type="search"
+                placeholder="Try No Name, Bari Reef, Salt Pier..."
+              />
+            </div>
+
+            <div class="chip-row" id="islandFilter">
+              <button class="filter-chip is-active" data-filter="all" type="button">
+                All sites
+              </button>
+              <button class="filter-chip" data-filter="bonaire" type="button">
+                Bonaire
+              </button>
+              <button class="filter-chip" data-filter="klein bonaire" type="button">
+                Klein Bonaire
+              </button>
+            </div>
+
+            <div class="chip-row" id="accessFilter">
+              <button class="filter-chip is-active" data-access="all" type="button">
+                Any access
+              </button>
+              <button class="filter-chip" data-access="shore" type="button">
+                Shore
+              </button>
+              <button class="filter-chip" data-access="boat" type="button">
+                Boat
+              </button>
+            </div>
+          </section>
+
+          <section class="panel site-list-panel">
+            <div class="panel-heading">
+              <h2>Site List</h2>
+              <span id="visibleGuideSiteCount" class="count-pill">0 shown</span>
+            </div>
+            <ul id="guideSiteList" class="guide-site-list"></ul>
+          </section>
+
+          <section class="panel detail-panel">
+            <div class="panel-heading">
+              <h2 id="detailName">Choose a site</h2>
+              <span id="detailDifficulty" class="difficulty-pill">Planning</span>
+            </div>
+
+            <p id="detailSummary" class="detail-summary">
+              Click a marker on the map to see site name, difficulty, travel
+              notes, and other quick planning details.
+            </p>
+
+            <div class="fact-grid">
+              <div class="fact-card">
+                <span class="fact-label">Island</span>
+                <strong id="detailIsland">-</strong>
+              </div>
+              <div class="fact-card">
+                <span class="fact-label">Access</span>
+                <strong id="detailAccess">-</strong>
+              </div>
+              <div class="fact-card">
+                <span class="fact-label">Depth</span>
+                <strong id="detailDepth">-</strong>
+              </div>
+              <div class="fact-card">
+                <span class="fact-label">Current</span>
+                <strong id="detailCurrent">-</strong>
+              </div>
+            </div>
+
+            <div class="detail-section">
+              <h3>Highlights</h3>
+              <p id="detailHighlights">-</p>
+            </div>
+
+            <div class="detail-section">
+              <h3>Best For</h3>
+              <p id="detailBestFor">-</p>
+            </div>
+
+            <div class="detail-section">
+              <h3>Entry Notes</h3>
+              <p id="detailEntry">-</p>
+            </div>
+
+            <div class="detail-section">
+              <h3>Travel From Delfins</h3>
+              <p id="detailTravel">-</p>
+            </div>
+
+            <div class="detail-section">
+              <h3>Useful Note</h3>
+              <p id="detailNote">-</p>
+            </div>
+          </section>
+
+          <section class="panel disclaimer-panel">
+            <h2>Planning Note</h2>
+            <p>
+              Difficulty, depth, and travel times here are guide-level
+              estimates for trip planning. Conditions, boat routes, and site
+              access can change with wind, current, marine park rules, and your
+              dive operator.
+            </p>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="guide-sites.js"></script>
+    <script src="guide.js"></script>
+  </body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bonaire Dive Site Selector</title>
+    <meta
+      name="description"
+      content="Track every Bonaire dive site you visit on an interactive map."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Bonaire Dive Log</p>
+          <h1>Pick any site on the map and log every day you dove it.</h1>
+          <p class="hero-text">
+            Start with the included Bonaire sites, add your own custom spots,
+            and keep every dive day saved in your browser.
+          </p>
+        </div>
+
+        <div class="hero-actions">
+          <a href="guide.html" class="secondary-button hero-link">
+            Open guide version
+          </a>
+          <button id="addSiteModeButton" class="secondary-button" type="button">
+            Add custom site
+          </button>
+          <button id="exportButton" class="secondary-button" type="button">
+            Export log
+          </button>
+          <label class="secondary-button file-input-button" for="importInput">
+            Import log
+          </label>
+          <input id="importInput" type="file" accept="application/json" hidden />
+          <button id="resetButton" class="ghost-button" type="button">
+            Reset data
+          </button>
+        </div>
+      </header>
+
+      <main class="app-grid">
+        <aside class="sidebar">
+          <section class="panel stats-panel">
+            <div class="stat-card">
+              <span class="stat-label">Total dives</span>
+              <strong id="totalDives">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Sites visited</span>
+              <strong id="visitedSites">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Trips</span>
+              <strong id="tripCount">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Custom sites</span>
+              <strong id="customSiteCount">0</strong>
+            </div>
+          </section>
+
+          <section class="panel controls-panel">
+            <div class="field-stack">
+              <label for="siteSearch">Search dive sites</label>
+              <input
+                id="siteSearch"
+                name="siteSearch"
+                type="search"
+                placeholder="Try Salt Pier or 1000 Steps"
+              />
+            </div>
+
+            <button id="recenterButton" class="primary-button" type="button">
+              Recenter to Bonaire
+            </button>
+
+            <button id="hideVisitedButton" class="secondary-button" type="button">
+              Hide dove sites
+            </button>
+
+            <p class="helper-text">
+              Click any map marker or site name to log another dive day there.
+            </p>
+          </section>
+
+          <section class="panel trips-panel">
+            <div class="panel-heading">
+              <h2>Trips</h2>
+              <span id="activeTripBadge" class="panel-count">All trips</span>
+            </div>
+
+            <div class="field-stack">
+              <label for="activeTripSelect">Current trip view</label>
+              <select id="activeTripSelect" name="activeTripSelect"></select>
+            </div>
+
+            <p id="activeTripSummary" class="helper-text">
+              Viewing every logged dive across all trips.
+            </p>
+
+            <form id="tripForm" class="trip-form">
+              <div class="field-stack">
+                <label for="tripName">New trip name</label>
+                <input
+                  id="tripName"
+                  name="tripName"
+                  type="text"
+                  placeholder="March 2027 Bonaire"
+                  required
+                />
+              </div>
+
+              <div class="trip-date-grid">
+                <div class="field-stack">
+                  <label for="tripStart">Start date</label>
+                  <input id="tripStart" name="tripStart" type="date" />
+                </div>
+
+                <div class="field-stack">
+                  <label for="tripEnd">End date</label>
+                  <input id="tripEnd" name="tripEnd" type="date" />
+                </div>
+              </div>
+
+              <button class="primary-button" type="submit">Create trip</button>
+            </form>
+          </section>
+
+          <section id="addSitePanel" class="panel add-site-panel hidden">
+            <div class="panel-heading">
+              <h2>Add a custom site</h2>
+              <span class="mode-pill">Map click mode</span>
+            </div>
+
+            <div class="field-stack">
+              <label for="newSiteName">Site name</label>
+              <input id="newSiteName" name="newSiteName" type="text" placeholder="My favorite night dive" />
+            </div>
+
+            <div class="field-stack">
+              <label for="newSiteArea">Area</label>
+              <input id="newSiteArea" name="newSiteArea" type="text" placeholder="West Coast, Klein Bonaire, South..." />
+            </div>
+
+            <p class="helper-text">
+              With this mode on, click the map to drop the new site exactly
+              where you want it.
+            </p>
+          </section>
+
+          <section class="panel site-list-panel">
+            <div class="panel-heading">
+              <h2>Sites</h2>
+              <span id="visibleSiteCount" class="panel-count">0 shown</span>
+            </div>
+            <ul id="siteList" class="site-list"></ul>
+          </section>
+
+          <section class="panel selected-site-panel">
+            <div class="panel-heading">
+              <h2 id="selectedSiteName">Choose a dive site</h2>
+              <span id="selectedSiteCount" class="panel-count">0 dives</span>
+            </div>
+
+            <p id="selectedSiteMeta" class="helper-text">
+              Select a marker on the map to start logging dive dates.
+            </p>
+
+            <form id="diveForm" class="dive-form">
+              <div class="field-stack">
+                <label for="diveDate">Dive day</label>
+                <input id="diveDate" name="diveDate" type="date" required />
+              </div>
+
+              <div class="field-stack">
+                <label for="diveNotes">Notes</label>
+                <textarea
+                  id="diveNotes"
+                  name="diveNotes"
+                  rows="3"
+                  placeholder="Optional notes: turtles, night dive, shore entry..."
+                ></textarea>
+              </div>
+
+              <button id="saveDiveButton" class="primary-button" type="submit" disabled>
+                Save dive day
+              </button>
+            </form>
+          </section>
+
+          <section class="panel history-panel">
+            <div class="panel-heading">
+              <h2>Dive history</h2>
+              <button id="historySortButton" class="text-button" type="button">
+                Newest first
+              </button>
+            </div>
+            <ul id="diveHistory" class="dive-history"></ul>
+          </section>
+        </aside>
+
+        <section class="map-section">
+          <div id="map"></div>
+          <div id="mapStatus" class="map-status">
+            Custom site mode is off.
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="sites.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
